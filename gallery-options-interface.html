@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gallery & Options Interface</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 50%, #EF4444 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 400px;
+            height: 700px;
+            background: linear-gradient(180deg, #8B5CF6 0%, #A855F7 30%, #9333EA 50%, #DC2626 100%);
+            border-radius: 40px;
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+        }
+
+        .main-container:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 35px 70px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Efectos de glassmorphism */
+        .main-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, 
+                rgba(255,255,255,0.15) 0%, 
+                transparent 30%, 
+                transparent 70%, 
+                rgba(0,0,0,0.1) 100%);
+            border-radius: 40px;
+            pointer-events: none;
+        }
+
+        /* Menú Hamburguesa */
+        .menu-icon {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            width: 55px;
+            height: 55px;
+            background: rgba(139, 69, 19, 0.25);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 10;
+        }
+
+        .menu-icon:hover {
+            background: rgba(139, 69, 19, 0.4);
+            transform: scale(1.1);
+        }
+
+        .menu-lines {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .menu-line {
+            width: 22px;
+            height: 3px;
+            background: #1F2937;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        /* Sección de Galería */
+        .gallery-section {
+            margin-top: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeInScale 1s ease-out;
+        }
+
+        .image-container {
+            width: 200px;
+            height: 140px;
+            background: #000;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .image-container:hover {
+            transform: scale(1.05);
+            border-color: rgba(255, 255, 255, 0.4);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .landscape-image {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #A855F7 0%, #8B5CF6 100%);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Crear paisaje con CSS */
+        .mountain {
+            position: absolute;
+            bottom: 0;
+            left: 20px;
+            width: 80px;
+            height: 60px;
+            background: #A855F7;
+            clip-path: polygon(0% 100%, 50% 20%, 100% 100%);
+            transition: all 0.3s ease;
+        }
+
+        .mountain-2 {
+            left: 70px;
+            width: 70px;
+            height: 50px;
+            background: #9333EA;
+            clip-path: polygon(0% 100%, 60% 30%, 100% 100%);
+        }
+
+        .sun {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            width: 20px;
+            height: 20px;
+            background: #A855F7;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .image-container:hover .mountain {
+            transform: translateY(-5px);
+        }
+
+        .image-container:hover .sun {
+            transform: scale(1.2);
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.6);
+        }
+
+        /* Indicadores de página */
+        .page-indicators {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.6);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .dot.active {
+            background: rgba(0, 0, 0, 0.9);
+            transform: scale(1.3);
+        }
+
+        .dot:hover {
+            background: rgba(0, 0, 0, 0.8);
+            transform: scale(1.2);
+        }
+
+        .dot:nth-child(4) {
+            opacity: 0.5;
+            transform: scale(0.8);
+        }
+
+        /* Sección de Opciones */
+        .options-section {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 40px;
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        .option-button {
+            width: 100%;
+            height: 60px;
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            border: none;
+            border-radius: 30px;
+            color: #000;
+            font-size: 1.4rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .option-button:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 15px 30px rgba(239, 68, 68, 0.4);
+            background: linear-gradient(135deg, #F87171 0%, #EF4444 100%);
+        }
+
+        .option-button:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* Efecto de ondas en botones */
+        .option-button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.6s ease;
+        }
+
+        .option-button:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        /* Sección Inferior */
+        .bottom-section {
+            display: flex;
+            justify-content: center;
+            animation: fadeInUp 1s ease-out 0.6s both;
+        }
+
+        .bottom-container {
+            width: 120px;
+            height: 80px;
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            border-radius: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bottom-container:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 20px 40px rgba(239, 68, 68, 0.5);
+        }
+
+        .atom-icon {
+            color: #4B5563;
+            font-size: 2.2rem;
+            transition: all 0.3s ease;
+        }
+
+        .bottom-container:hover .atom-icon {
+            color: #374151;
+            transform: rotate(180deg);
+        }
+
+        /* Animaciones */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Flotación sutil */
+        .main-container {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Estados activos para opciones */
+        .option-button.selected {
+            background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+            color: white;
+            transform: scale(1.02);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .main-container {
+                max-width: 350px;
+                height: 650px;
+                padding: 30px 25px;
+                border-radius: 30px;
+            }
+
+            .gallery-section {
+                margin-top: 60px;
+            }
+
+            .image-container {
+                width: 180px;
+                height: 120px;
+                margin-bottom: 20px;
+            }
+
+            .option-button {
+                height: 55px;
+                font-size: 1.2rem;
+            }
+
+            .menu-icon {
+                width: 50px;
+                height: 50px;
+                top: 25px;
+                left: 25px;
+            }
+
+            .bottom-container {
+                width: 100px;
+                height: 70px;
+            }
+
+            .atom-icon {
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .main-container {
+                max-width: 320px;
+                height: 600px;
+                padding: 25px 20px;
+            }
+
+            .image-container {
+                width: 160px;
+                height: 110px;
+            }
+
+            .option-button {
+                height: 50px;
+                font-size: 1.1rem;
+            }
+
+            .options-section {
+                gap: 12px;
+            }
+
+            .bottom-container {
+                width: 90px;
+                height: 60px;
+            }
+
+            .atom-icon {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* Efectos de partículas decorativas */
+        .main-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none;
+            border-radius: 40px;
+        }
+
+        /* Loading states */
+        .loading {
+            opacity: 0.6;
+            pointer-events: none;
+            position: relative;
+        }
+
+        .loading::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid #fff;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Menú hamburguesa -->
+        <div class="menu-icon" id="menuIcon">
+            <div class="menu-lines">
+                <div class="menu-line"></div>
+                <div class="menu-line"></div>
+                <div class="menu-line"></div>
+            </div>
+        </div>
+
+        <!-- Sección de Galería -->
+        <div class="gallery-section">
+            <div class="image-container" id="imageContainer">
+                <div class="landscape-image">
+                    <div class="mountain"></div>
+                    <div class="mountain mountain-2"></div>
+                    <div class="sun"></div>
+                </div>
+            </div>
+
+            <!-- Indicadores de página -->
+            <div class="page-indicators">
+                <div class="dot active" data-page="1"></div>
+                <div class="dot" data-page="2"></div>
+                <div class="dot" data-page="3"></div>
+                <div class="dot" data-page="4"></div>
+            </div>
+        </div>
+
+        <!-- Sección de Opciones -->
+        <div class="options-section">
+            <button class="option-button" data-option="04">Option 04</button>
+            <button class="option-button" data-option="05">Option 05</button>
+            <button class="option-button" data-option="06">Option 06</button>
+        </div>
+
+        <!-- Sección Inferior -->
+        <div class="bottom-section">
+            <div class="bottom-container" id="bottomIcon">
+                <i class="fas fa-atom atom-icon"></i>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let isMenuOpen = false;
+        let currentPage = 1;
+        let selectedOption = null;
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeInterface();
+        });
+
+        function initializeInterface() {
+            setupMenuToggle();
+            setupPageIndicators();
+            setupOptionButtons();
+            setupBottomIcon();
+            setupImageGallery();
+            setupKeyboardNavigation();
+        }
+
+        // Menú hamburguesa
+        function setupMenuToggle() {
+            const menuIcon = document.getElementById('menuIcon');
+            const lines = menuIcon.querySelectorAll('.menu-line');
+
+            menuIcon.addEventListener('click', function() {
+                if (!isMenuOpen) {
+                    // Transformar a X
+                    lines[0].style.transform = 'rotate(45deg) translate(6px, 6px)';
+                    lines[1].style.opacity = '0';
+                    lines[2].style.transform = 'rotate(-45deg) translate(6px, -6px)';
+                    this.style.background = 'rgba(239, 68, 68, 0.3)';
+                    
+                    // Efecto de expansión del menú
+                    this.style.transform = 'scale(1.2)';
+                } else {
+                    // Volver a hamburguesa
+                    lines[0].style.transform = 'rotate(0) translate(0, 0)';
+                    lines[1].style.opacity = '1';
+                    lines[2].style.transform = 'rotate(0) translate(0, 0)';
+                    this.style.background = 'rgba(139, 69, 19, 0.25)';
+                    this.style.transform = 'scale(1)';
+                }
+                
+                isMenuOpen = !isMenuOpen;
+                
+                // Feedback háptico simulado
+                navigator.vibrate && navigator.vibrate(50);
+            });
+        }
+
+        // Indicadores de página
+        function setupPageIndicators() {
+            const dots = document.querySelectorAll('.dot');
+            
+            dots.forEach((dot, index) => {
+                dot.addEventListener('click', function() {
+                    const page = parseInt(this.dataset.page);
+                    navigateToPage(page);
+                });
+            });
+        }
+
+        function navigateToPage(page) {
+            const dots = document.querySelectorAll('.dot');
+            
+            // Actualizar indicadores
+            dots.forEach(dot => dot.classList.remove('active'));
+            dots[page - 1].classList.add('active');
+            
+            // Cambiar imagen
+            changeImage(page);
+            
+            currentPage = page;
+        }
+
+        function changeImage(page) {
+            const imageContainer = document.getElementById('imageContainer');
+            const mountain1 = imageContainer.querySelector('.mountain:not(.mountain-2)');
+            const mountain2 = imageContainer.querySelector('.mountain-2');
+            const sun = imageContainer.querySelector('.sun');
+            const landscape = imageContainer.querySelector('.landscape-image');
+            
+            // Efecto de transición
+            imageContainer.style.transform = 'scale(0.95)';
+            imageContainer.style.opacity = '0.7';
+            
+            setTimeout(() => {
+                // Cambiar colores según la página
+                switch(page) {
+                    case 1:
+                        landscape.style.background = 'linear-gradient(135deg, #A855F7 0%, #8B5CF6 100%)';
+                        mountain1.style.background = '#A855F7';
+                        mountain2.style.background = '#9333EA';
+                        sun.style.background = '#A855F7';
+                        break;
+                    case 2:
+                        landscape.style.background = 'linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)';
+                        mountain1.style.background = '#2563EB';
+                        mountain2.style.background = '#1D4ED8';
+                        sun.style.background = '#FCD34D';
+                        break;
+                    case 3:
+                        landscape.style.background = 'linear-gradient(135deg, #10B981 0%, #059669 100%)';
+                        mountain1.style.background = '#047857';
+                        mountain2.style.background = '#065F46';
+                        sun.style.background = '#F59E0B';
+                        break;
+                    case 4:
+                        landscape.style.background = 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)';
+                        mountain1.style.background = '#B91C1C';
+                        mountain2.style.background = '#991B1B';
+                        sun.style.background = '#FBBF24';
+                        break;
+                }
+                
+                imageContainer.style.transform = 'scale(1)';
+                imageContainer.style.opacity = '1';
+            }, 200);
+        }
+
+        // Botones de opciones
+        function setupOptionButtons() {
+            const optionButtons = document.querySelectorAll('.option-button');
+            
+            optionButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const option = this.dataset.option;
+                    selectOption(this, option);
+                });
+                
+                // Efecto de hover mejorado
+                button.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-3px) scale(1.02)';
+                });
+                
+                button.addEventListener('mouseleave', function() {
+                    if (!this.classList.contains('selected')) {
+                        this.style.transform = 'translateY(0) scale(1)';
+                    }
+                });
+            });
+        }
+
+        function selectOption(buttonElement, option) {
+            // Remover selección anterior
+            document.querySelectorAll('.option-button').forEach(btn => {
+                btn.classList.remove('selected');
+                btn.style.transform = 'translateY(0) scale(1)';
+            });
+            
+            // Seleccionar nueva opción
+            buttonElement.classList.add('selected');
+            buttonElement.style.transform = 'translateY(-3px) scale(1.02)';
+            
+            selectedOption = option;
+            
+            // Feedback visual
+            createRippleEffect(buttonElement);
+            
+            // Simular acción
+            console.log(`Opción ${option} seleccionada`);
+            
+            // Vibración en dispositivos móviles
+            navigator.vibrate && navigator.vibrate([100, 50, 100]);
+        }
+
+        function createRippleEffect(element) {
+            const ripple = document.createElement('div');
+            const rect = element.getBoundingClientRect();
+            const size = Math.max(rect.width, rect.height);
+            
+            ripple.style.cssText = `
+                position: absolute;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.6);
+                transform: scale(0);
+                animation: ripple 0.6s linear;
+                width: ${size}px;
+                height: ${size}px;
+                left: ${rect.width / 2 - size / 2}px;
+                top: ${rect.height / 2 - size / 2}px;
+            `;
+            
+            element.appendChild(ripple);
+            
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        }
+
+        // Ícono inferior
+        function setupBottomIcon() {
+            const bottomIcon = document.getElementById('bottomIcon');
+            
+            bottomIcon.addEventListener('click', function() {
+                // Rotación completa con efectos
+                this.style.transform = 'scale(1.2) rotate(720deg)';
+                this.style.background = 'linear-gradient(45deg, #EF4444, #F59E0B, #10B981, #3B82F6, #8B5CF6)';
+                this.style.boxShadow = '0 25px 50px rgba(239, 68, 68, 0.6)';
+                
+                setTimeout(() => {
+                    this.style.transform = 'scale(1) rotate(0deg)';
+                    this.style.background = 'linear-gradient(135deg, #EF4444 0%, #DC2626 100%)';
+                    this.style.boxShadow = '0 20px 40px rgba(239, 68, 68, 0.5)';
+                }, 1000);
+                
+                // Efecto de partículas
+                createParticleEffect(this);
+            });
+        }
+
+        function createParticleEffect(element) {
+            const rect = element.getBoundingClientRect();
+            const particles = 8;
+            
+            for (let i = 0; i < particles; i++) {
+                const particle = document.createElement('div');
+                const angle = (i / particles) * 360;
+                
+                particle.style.cssText = `
+                    position: fixed;
+                    width: 4px;
+                    height: 4px;
+                    background: #FBBF24;
+                    border-radius: 50%;
+                    pointer-events: none;
+                    left: ${rect.left + rect.width / 2}px;
+                    top: ${rect.top + rect.height / 2}px;
+                    z-index: 1000;
+                `;
+                
+                document.body.appendChild(particle);
+                
+                const x = Math.cos(angle * Math.PI / 180) * 100;
+                const y = Math.sin(angle * Math.PI / 180) * 100;
+                
+                particle.animate([
+                    { transform: 'translate(0, 0) scale(1)', opacity: 1 },
+                    { transform: `translate(${x}px, ${y}px) scale(0)`, opacity: 0 }
+                ], {
+                    duration: 800,
+                    easing: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                }).onfinish = () => particle.remove();
+            }
+        }
+
+        // Galería de imágenes
+        function setupImageGallery() {
+            const imageContainer = document.getElementById('imageContainer');
+            
+            imageContainer.addEventListener('click', function() {
+                // Efecto de zoom y información
+                this.style.transform = 'scale(1.1)';
+                this.style.zIndex = '100';
+                this.style.boxShadow = '0 25px 50px rgba(0, 0, 0, 0.5)';
+                
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                    this.style.zIndex = '1';
+                    this.style.boxShadow = '0 15px 30px rgba(0, 0, 0, 0.3)';
+                }, 300);
+                
+                // Cambiar automáticamente a la siguiente página
+                const nextPage = currentPage >= 4 ? 1 : currentPage + 1;
+                setTimeout(() => {
+                    navigateToPage(nextPage);
+                }, 500);
+            });
+        }
+
+        // Navegación por teclado
+        function setupKeyboardNavigation() {
+            document.addEventListener('keydown', function(e) {
+                switch(e.key) {
+                    case 'ArrowLeft':
+                        const prevPage = currentPage <= 1 ? 4 : currentPage - 1;
+                        navigateToPage(prevPage);
+                        break;
+                    case 'ArrowRight':
+                        const nextPage = currentPage >= 4 ? 1 : currentPage + 1;
+                        navigateToPage(nextPage);
+                        break;
+                    case '4':
+                        document.querySelector('[data-option="04"]').click();
+                        break;
+                    case '5':
+                        document.querySelector('[data-option="05"]').click();
+                        break;
+                    case '6':
+                        document.querySelector('[data-option="06"]').click();
+                        break;
+                    case ' ':
+                        e.preventDefault();
+                        document.getElementById('bottomIcon').click();
+                        break;
+                }
+            });
+        }
+
+        // Efecto parallax mejorado
+        document.addEventListener('mousemove', function(e) {
+            const container = document.querySelector('.main-container');
+            const rect = container.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            const mouseX = (e.clientX - centerX) / rect.width;
+            const mouseY = (e.clientY - centerY) / rect.height;
+            
+            const rotateX = mouseY * 12;
+            const rotateY = mouseX * -12;
+            
+            container.style.transform = `perspective(1200px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-15px)`;
+            
+            // Efecto en elementos internos
+            const imageContainer = document.getElementById('imageContainer');
+            imageContainer.style.transform = `scale(1.05) rotate(${mouseX * 2}deg)`;
+        });
+
+        document.addEventListener('mouseleave', function() {
+            const container = document.querySelector('.main-container');
+            const imageContainer = document.getElementById('imageContainer');
+            
+            container.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+            imageContainer.style.transform = 'scale(1) rotate(0deg)';
+        });
+
+        // Auto-navegación opcional
+        let autoNavigate = false;
+        
+        function toggleAutoNavigation() {
+            autoNavigate = !autoNavigate;
+            
+            if (autoNavigate) {
+                autoNavigateInterval = setInterval(() => {
+                    const nextPage = currentPage >= 4 ? 1 : currentPage + 1;
+                    navigateToPage(nextPage);
+                }, 3000);
+            } else {
+                clearInterval(autoNavigateInterval);
+            }
+        }
+
+        // Gesture support for mobile
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        document.addEventListener('touchstart', function(e) {
+            touchStartX = e.touches[0].clientX;
+            touchStartY = e.touches[0].clientY;
+        });
+
+        document.addEventListener('touchend', function(e) {
+            const touchEndX = e.changedTouches[0].clientX;
+            const touchEndY = e.changedTouches[0].clientY;
+            
+            const deltaX = touchEndX - touchStartX;
+            const deltaY = touchEndY - touchStartY;
+            
+            // Swipe horizontal para cambiar páginas
+            if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 50) {
+                if (deltaX > 0) {
+                    // Swipe right - página anterior
+                    const prevPage = currentPage <= 1 ? 4 : currentPage -

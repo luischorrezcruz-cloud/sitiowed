@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #8B5CF6 0%, #A855F7 50%, #EF4444 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .profile-card {
+            width: 100%;
+            max-width: 400px;
+            height: 700px;
+            background: linear-gradient(180deg, #8B5CF6 0%, #A855F7 30%, #9333EA 60%, #DC2626 100%);
+            border-radius: 40px;
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+        }
+
+        .profile-card:hover {
+            transform: translateY(-15px);
+            box-shadow: 0 35px 70px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Efectos de glassmorphism */
+        .profile-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(180deg, 
+                rgba(255,255,255,0.15) 0%, 
+                transparent 30%, 
+                transparent 70%, 
+                rgba(0,0,0,0.1) 100%);
+            border-radius: 40px;
+            pointer-events: none;
+        }
+
+        .menu-icon {
+            position: absolute;
+            top: 30px;
+            left: 30px;
+            width: 55px;
+            height: 55px;
+            background: rgba(139, 69, 19, 0.25);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .menu-icon:hover {
+            background: rgba(139, 69, 19, 0.4);
+            transform: scale(1.1);
+        }
+
+        .menu-lines {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .menu-line {
+            width: 22px;
+            height: 3px;
+            background: #1F2937;
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .menu-icon:hover .menu-line {
+            background: #111827;
+        }
+
+        /* Avatar Section */
+        .avatar-section {
+            margin-top: 80px;
+            animation: fadeInScale 1s ease-out;
+        }
+
+        .avatar-circle {
+            width: 140px;
+            height: 140px;
+            background: rgba(139, 69, 19, 0.3);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 30px;
+            position: relative;
+            transition: all 0.3s ease;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+
+        .avatar-circle:hover {
+            transform: scale(1.05) rotate(5deg);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .reddit-icon {
+            width: 80px;
+            height: 80px;
+            background: #000;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .reddit-face {
+            position: relative;
+            width: 60px;
+            height: 60px;
+        }
+
+        .reddit-eyes {
+            position: absolute;
+            top: 18px;
+            left: 15px;
+            width: 8px;
+            height: 8px;
+            background: #A855F7;
+            border-radius: 50%;
+            box-shadow: 22px 0 0 #A855F7;
+        }
+
+        .reddit-smile {
+            position: absolute;
+            top: 32px;
+            left: 20px;
+            width: 20px;
+            height: 10px;
+            border: 2px solid #A855F7;
+            border-top: none;
+            border-radius: 0 0 20px 20px;
+        }
+
+        .reddit-antenna {
+            position: absolute;
+            top: -15px;
+            right: 10px;
+            width: 3px;
+            height: 15px;
+            background: #000;
+            border-radius: 2px;
+        }
+
+        .reddit-antenna::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            right: -3px;
+            width: 9px;
+            height: 9px;
+            background: #000;
+            border-radius: 50%;
+        }
+
+        .username {
+            color: white;
+            font-size: 2rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            text-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        /* Stats Section */
+        .stats-container {
+            background: rgba(99, 102, 241, 0.8);
+            border-radius: 50px;
+            padding: 25px 40px;
+            display: flex;
+            gap: 30px;
+            margin: 40px 0;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: fadeInScale 1.2s ease-out 0.6s both;
+            transition: all 0.3s ease;
+        }
+
+        .stats-container:hover {
+            transform: scale(1.02);
+            background: rgba(99, 102, 241, 0.9);
+        }
+
+        .stat-circle {
+            width: 90px;
+            height: 90px;
+            background: #EF4444;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.4rem;
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-circle:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.6s;
+        }
+
+        .stat-circle:hover:before {
+            left: 100%;
+        }
+
+        .stat-circle:hover {
+            transform: scale(1.1) rotate(10deg);
+            box-shadow: 0 10px 25px rgba(239, 68, 68, 0.4);
+        }
+
+        .stat-circle:nth-child(2):hover {
+            transform: scale(1.1) rotate(-10deg);
+        }
+
+        /* Bottom Icon */
+        .bottom-section {
+            margin-bottom: 20px;
+            animation: fadeInUp 1s ease-out 0.9s both;
+        }
+
+        .bottom-icon {
+            width: 70px;
+            height: 70px;
+            background: #EF4444;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bottom-icon:hover {
+            transform: scale(1.15) rotate(180deg);
+            box-shadow: 0 15px 30px rgba(239, 68, 68, 0.5);
+        }
+
+        .atom-icon {
+            color: #4B5563;
+            font-size: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .bottom-icon:hover .atom-icon {
+            color: #374151;
+        }
+
+        /* Animaciones */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Floating Animation */
+        .profile-card {
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .profile-card {
+                max-width: 350px;
+                height: 650px;
+                padding: 30px 25px;
+                border-radius: 30px;
+            }
+
+            .avatar-section {
+                margin-top: 60px;
+            }
+
+            .avatar-circle {
+                width: 120px;
+                height: 120px;
+                margin-bottom: 25px;
+            }
+
+            .reddit-icon {
+                width: 70px;
+                height: 70px;
+            }
+
+            .username {
+                font-size: 1.7rem;
+            }
+
+            .stats-container {
+                padding: 20px 30px;
+                gap: 20px;
+            }
+
+            .stat-circle {
+                width: 80px;
+                height: 80px;
+                font-size: 1.2rem;
+            }
+
+            .menu-icon {
+                width: 50px;
+                height: 50px;
+                top: 25px;
+                left: 25px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .profile-card {
+                max-width: 320px;
+                height: 600px;
+                padding: 25px 20px;
+            }
+
+            .avatar-circle {
+                width: 100px;
+                height: 100px;
+            }
+
+            .reddit-icon {
+                width: 60px;
+                height: 60px;
+            }
+
+            .reddit-face {
+                width: 50px;
+                height: 50px;
+            }
+
+            .username {
+                font-size: 1.5rem;
+            }
+
+            .stats-container {
+                padding: 15px 25px;
+                gap: 15px;
+            }
+
+            .stat-circle {
+                width: 70px;
+                height: 70px;
+                font-size: 1.1rem;
+            }
+
+            .bottom-icon {
+                width: 60px;
+                height: 60px;
+            }
+
+            .atom-icon {
+                font-size: 1.7rem;
+            }
+        }
+
+        /* Efectos adicionales de partículas */
+        .profile-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='1'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            pointer-events: none;
+            border-radius: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="profile-card">
+        <!-- Menú hamburguesa -->
+        <div class="menu-icon" id="menuIcon">
+            <div class="menu-lines">
+                <div class="menu-line"></div>
+                <div class="menu-line"></div>
+                <div class="menu-line"></div>
+            </div>
+        </div>
+
+        <!-- Avatar Section -->
+        <div class="avatar-section">
+            <div class="avatar-circle">
+                <div class="reddit-icon">
+                    <div class="reddit-face">
+                        <div class="reddit-eyes"></div>
+                        <div class="reddit-smile"></div>
+                    </div>
+                    <div class="reddit-antenna"></div>
+                </div>
+            </div>
+            <h2 class="username">Your Name</h2>
+        </div>
+
+        <!-- Statistics Section -->
+        <div class="stats-container">
+            <div class="stat-circle" data-percentage="75">75%</div>
+            <div class="stat-circle" data-percentage="85">85%</div>
+        </div>
+
+        <!-- Bottom Icon -->
+        <div class="bottom-section">
+            <div class="bottom-icon" id="atomIcon">
+                <i class="fas fa-atom atom-icon"></i>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables para efectos
+        let isMenuOpen = false;
+        
+        // Menú hamburguesa interactivo
+        document.getElementById('menuIcon').addEventListener('click', function() {
+            const lines = this.querySelectorAll('.menu-line');
+            
+            if (!isMenuOpen) {
+                // Transformar a X
+                lines[0].style.transform = 'rotate(45deg) translate(6px, 6px)';
+                lines[1].style.opacity = '0';
+                lines[2].style.transform = 'rotate(-45deg) translate(6px, -6px)';
+                this.style.background = 'rgba(239, 68, 68, 0.3)';
+            } else {
+                // Volver a hamburguesa
+                lines[0].style.transform = 'rotate(0) translate(0, 0)';
+                lines[1].style.opacity = '1';
+                lines[2].style.transform = 'rotate(0) translate(0, 0)';
+                this.style.background = 'rgba(139, 69, 19, 0.25)';
+            }
+            
+            isMenuOpen = !isMenuOpen;
+        });
+
+        // Animación de estadísticas con contador
+        function animateCounter(element, target) {
+            let current = 0;
+            const increment = target / 50;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                element.textContent = Math.round(current) + '%';
+            }, 30);
+        }
+
+        // Animación del avatar Reddit
+        const avatar = document.querySelector('.avatar-circle');
+        avatar.addEventListener('click', function() {
+            const eyes = document.querySelectorAll('.reddit-eyes');
+            const smile = document.querySelector('.reddit-smile');
+            
+            // Efecto de parpadeo
+            eyes.forEach(eye => {
+                eye.style.transform = 'scaleY(0.1)';
+                setTimeout(() => {
+                    eye.style.transform = 'scaleY(1)';
+                }, 200);
+            });
+            
+            // Sonrisa más amplia
+            smile.style.transform = 'scaleX(1.3)';
+            setTimeout(() => {
+                smile.style.transform = 'scaleX(1)';
+            }, 500);
+        });
+
+        // Efectos en círculos de estadísticas
+        document.querySelectorAll('.stat-circle').forEach((circle, index) => {
+            circle.addEventListener('click', function() {
+                const percentage = parseInt(this.dataset.percentage);
+                this.style.background = `conic-gradient(#10B981 0deg, #10B981 ${percentage * 3.6}deg, #EF4444 ${percentage * 3.6}deg, #EF4444 360deg)`;
+                
+                setTimeout(() => {
+                    this.style.background = '#EF4444';
+                }, 2000);
+            });
+            
+            // Animación inicial con delay
+            setTimeout(() => {
+                const target = parseInt(circle.dataset.percentage);
+                animateCounter(circle, target);
+            }, 1000 + (index * 500));
+        });
+
+        // Ícono de átomo rotativo
+        document.getElementById('atomIcon').addEventListener('click', function() {
+            this.style.transform = 'scale(1.2) rotate(720deg)';
+            this.style.background = 'linear-gradient(45deg, #EF4444, #F59E0B, #10B981, #3B82F6, #8B5CF6)';
+            
+            setTimeout(() => {
+                this.style.transform = 'scale(1) rotate(0deg)';
+                this.style.background = '#EF4444';
+            }, 1000);
+        });
+
+        // Efecto parallax mejorado
+        document.addEventListener('mousemove', function(e) {
+            const card = document.querySelector('.profile-card');
+            const rect = card.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            const mouseX = (e.clientX - centerX) / rect.width;
+            const mouseY = (e.clientY - centerY) / rect.height;
+            
+            const rotateX = mouseY * 15;
+            const rotateY = mouseX * -15;
+            
+            card.style.transform = `perspective(1200px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-15px)`;
+            
+            // Efecto en el avatar
+            const avatar = document.querySelector('.avatar-circle');
+            avatar.style.transform = `scale(1.05) rotate(${mouseX * 10}deg)`;
+        });
+
+        // Reset al salir del área
+        document.addEventListener('mouseleave', function() {
+            const card = document.querySelector('.profile-card');
+            const avatar = document.querySelector('.avatar-circle');
+            
+            card.style.transform = 'perspective(1200px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+            avatar.style.transform = 'scale(1) rotate(0deg)';
+        });
+
+        // Efecto de ondas al hacer click en la tarjeta
+        document.querySelector('.profile-card').addEventListener('click', function(e) {
+            const ripple = document.createElement('div');
+            const rect = this.getBoundingClientRect();
+            const size = 60;
+            const x = e.clientX - rect.left - size / 2;
+            const y = e.clientY - rect.top - size / 2;
+            
+            ripple.style.cssText = `
+                position: absolute;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.3);
+                transform: scale(0);
+                animation: ripple 0.6s linear;
+                left: ${x}px;
+                top: ${y}px;
+                width: ${size}px;
+                height: ${size}px;
+            `;
+            
+            this.appendChild(ripple);
+            
+            setTimeout(() => {
+                ripple.remove();
+            }, 600);
+        });
+
+        // Keyframes para el efecto ripple
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Inicializar animaciones al cargar
+        window.addEventListener('load', function() {
+            // Efecto de entrada escalonado
+            const elements = [
+                '.menu-icon',
+                '.avatar-section',
+                '.stats-container',
+                '.bottom-section'
+            ];
+            
+            elements.forEach((selector, index) => {
+                const element = document.querySelector(selector);
+                element.style.opacity = '0';
+                element.style.transform = 'translateY(30px)';
+                
+                setTimeout(() => {
+                    element.style.transition = 'all 0.8s ease-out';
+                    element.style.opacity = '1';
+                    element.style.transform = 'translateY(0)';
+                }, 200 * (index + 1));
+            });
+        });
+    </script>
+</body>
+</html>
